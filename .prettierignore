@@ -1,0 +1,9 @@
+data/
+dist/
+node_modules/
+test/.test-work/
+archiver-profile.json
+media-exceptions.json
+*.png
+*.jpg
+package-lock.json

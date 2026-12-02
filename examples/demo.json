@@ -1,0 +1,47 @@
+{
+  "guild": { "id": "1", "name": "Demo Guild" },
+  "channel": { "id": "2", "name": "guild-chat", "type": "GuildTextChat" },
+  "messages": [
+    {
+      "id": "100",
+      "timestamp": "2024-06-01T15:00:00Z",
+      "type": "Default",
+      "author": { "id": "10", "name": "Aria" },
+      "content": "Welcome to our new home!",
+      "attachments": [],
+      "embeds": [],
+      "reactions": []
+    },
+    {
+      "id": "101",
+      "timestamp": "2024-06-01T15:01:00Z",
+      "type": "Default",
+      "author": { "id": "10", "name": "Aria" },
+      "content": "Our old conversations can come with us.",
+      "attachments": [],
+      "embeds": [],
+      "reactions": [{ "emoji": { "name": "🎉" }, "count": 3 }]
+    },
+    {
+      "id": "102",
+      "timestamp": "2024-06-01T15:02:00Z",
+      "type": "Reply",
+      "author": { "id": "11", "name": "Morgan" },
+      "content": "Perfect. I’ll bring the raid notes.",
+      "reference": { "messageId": "101" },
+      "attachments": [],
+      "embeds": [],
+      "reactions": []
+    },
+    {
+      "id": "103",
+      "timestamp": "2024-06-02T17:30:00Z",
+      "type": "Default",
+      "author": { "id": "12", "name": "Rowan" },
+      "content": "This is a sample conversation. Uncheck a message or try sending it to the second destination in the preview.",
+      "attachments": [],
+      "embeds": [],
+      "reactions": []
+    }
+  ]
+}

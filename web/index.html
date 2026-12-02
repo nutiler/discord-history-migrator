@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Discord History Migrator</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to the importer</a>
+    <header>
+      <div class="brand" aria-hidden="true">↗</div>
+      <div>
+        <h1>Discord History Migrator</h1>
+        <p>Copy a channel archive into another Discord server.</p>
+      </div>
+      <span class="local"><span aria-hidden="true">●</span> Runs on your computer</span>
+    </header>
+    <main id="main">
+      <section class="setup" aria-label="Import setup">
+        <article class="card">
+          <h2 class="step">Choose your export</h2>
+          <p class="muted">Use a DiscordChatExporter JSON export with downloaded assets.</p>
+          <label for="export-path">JSON export</label>
+          <div class="row">
+            <input
+              id="export-path"
+              placeholder="Path to your channel.json"
+              autocomplete="off"
+            /><button id="browse" class="secondary">Browse…</button>
+          </div>
+          <label for="sample-start">Messages to import</label>
+          <select id="sample-start">
+            <option value="all">Full channel</option>
+            <option value="auto">Test · varied 50 messages</option>
+            <option value="1">Test · first 50 messages</option>
+            <option value="custom">Test · choose a starting message</option>
+          </select>
+          <input
+            id="custom-start"
+            type="number"
+            min="1"
+            value="1"
+            aria-label="Starting message number"
+            hidden
+          />
+          <details class="advanced">
+            <summary>Import options</summary>
+            <label for="avatar-mode">Profile pictures</label>
+            <select id="avatar-mode">
+              <option value="direct">Use Discord avatar links</option>
+              <option value="backup">Upload avatar backups</option>
+            </select>
+            <p id="avatar-mode-hint" class="hint">
+              Avatar links are checked during preparation. Exported pictures stay backed up locally.
+            </p>
+            <label class="check-option"
+              ><input id="announcement-filter" type="checkbox" checked /> Hide unattended
+              announcement runs</label
+            >
+            <p class="hint">
+              Keeps posts with reactions or conversation. Review exclusions before importing.
+            </p>
+            <label class="check-option"
+              ><input id="repair-previews" type="checkbox" checked /> Refresh or skip unavailable
+              link pictures</label
+            >
+            <p class="hint">
+              Keeps the message and link if a preview picture is unavailable. Attachments are always
+              required.
+            </p>
+          </details>
+          <button id="prepare">Prepare preview</button>
+          <p class="hint">
+            Checks and backs up selected files. Nothing is posted at this step. Files up to 50 MiB
+            are supported; Discord may enforce a lower limit.
+          </p>
+          <button id="demo" class="text-button">Try a sample conversation</button>
+        </article>
+        <article class="card">
+          <h2 class="step">Choose a destination</h2>
+          <p class="muted">
+            Create a webhook in the channel you’re keeping:
+            <strong>Edit Channel → Integrations → Webhooks.</strong>
+          </p>
+          <label for="webhook">Destination webhook</label>
+          <input
+            id="webhook"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste your webhook URL"
+          />
+          <p class="hint">
+            The webhook decides which channel receives the messages. Its URL is never saved.
+          </p>
+          <label class="check-option"
+            ><input id="enable-transmog" type="checkbox" disabled /> Add a second destination</label
+          >
+          <div id="transmog-settings" class="sub-settings" hidden>
+            <label for="transmog-webhook">Second channel webhook</label
+            ><input
+              id="transmog-webhook"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Webhook for the second channel"
+            />
+            <p class="hint">
+              Choose a destination on each preview message. The two channels must be in the same
+              server.
+            </p>
+          </div>
+          <details class="advanced">
+            <summary>Optional channel label</summary>
+            <label for="destination-label">Channel name or invite</label
+            ><input
+              id="destination-label"
+              autocomplete="off"
+              placeholder="Optional · for the local preview"
+            />
+            <p class="hint">
+              A label helps identify this destination. The webhook still determines where messages
+              go.
+            </p>
+          </details>
+          <div id="asset-settings" class="sub-settings" hidden>
+            <label for="asset-webhook">Avatar backup webhook</label
+            ><input
+              id="asset-webhook"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Webhook for a separate assets channel"
+            />
+            <p class="hint">Keep the avatar backup channel and its messages after importing.</p>
+          </div>
+          <p id="asset-not-needed" class="hint">
+            Discord avatar links need no separate backup channel.
+          </p>
+          <button id="check" class="secondary" disabled>Check destination</button>
+        </article>
+        <article class="card">
+          <h2 class="step">Review and transfer</h2>
+          <p class="muted">
+            Review the preview, then check the destination to unlock the transfer.
+          </p>
+          <div id="target" class="target" hidden></div>
+          <button id="send" disabled>Import full channel</button>
+          <button id="stop" class="secondary" hidden>Pause after the current post</button>
+          <details class="advanced">
+            <summary>Inspect an earlier import</summary>
+            <p class="hint">
+              Enter the webhook used for that import above. This only reads copied messages and
+              compares files.
+            </p>
+            <button id="diagnose" class="secondary">Inspect previous import</button>
+          </details>
+        </article>
+        <aside class="card small">
+          <strong>What carries over?</strong>
+          <p class="hint">
+            Message text, exported pictures, available names and avatars, and original dates shown
+            as captions. Discord adds an app badge and a new posting time.
+          </p>
+          <p class="hint">
+            The original authorship, native timestamps, and reactions cannot be recreated. Reaction
+            counts stay in the caption. Source files are never edited or deleted.
+          </p>
+        </aside>
+      </section>
+      <section class="workspace" aria-label="Preview and progress">
+        <div id="notice" role="alert" hidden></div>
+        <article id="export-audit" class="card" hidden></article>
+        <article class="card progress">
+          <div class="row between">
+            <strong id="phase" role="status" aria-live="polite">Ready when you are</strong
+            ><span id="spinner" hidden>Working…</span>
+          </div>
+          <div id="transfer-progress" hidden>
+            <label id="progress-label" for="progress-bar">Preparing…</label
+            ><progress id="progress-bar" max="1"></progress>
+          </div>
+          <details class="activity">
+            <summary>Activity log</summary>
+            <pre id="log">Select an export, or try the sample conversation.</pre>
+          </details>
+          <div id="result"></div>
+        </article>
+        <article id="recovery" class="card" hidden>
+          <h2>Resolve an interrupted post</h2>
+          <p class="hint">
+            Discord did not confirm whether this post arrived. Check the indicated channel before
+            continuing.
+          </p>
+          <pre id="pending-content"></pre>
+          <label for="message-id">If it arrived, paste its Discord message ID</label
+          ><input id="message-id" placeholder="Existing message ID" />
+          <div class="row">
+            <button id="found">Match existing message</button
+            ><button id="absent" class="secondary">I checked: it was not posted</button>
+          </div>
+        </article>
+        <article class="card preview-card">
+          <div class="row between">
+            <div>
+              <h2 id="preview-title">Conversation preview</h2>
+            </div>
+            <span id="summary" class="badge">No export selected</span>
+          </div>
+          <span id="scope-badge" class="scope-label">Full channel</span>
+          <p id="range" class="hint">
+            Choose a JSON export to see exactly what will be transferred.
+          </p>
+          <details id="announcement-review" class="review-panel" hidden>
+            <summary id="announcement-review-title"></summary>
+            <div id="announcement-review-items"></div>
+          </details>
+          <div id="message-selection-tools" hidden>
+            <p class="hint">
+              Click a message to exclude it. Expand a combined post to choose individual messages.
+            </p>
+            <button id="restore-messages" class="secondary compact" disabled>
+              Include all messages
+            </button>
+            <details id="excluded-message-review" class="review-panel" hidden>
+              <summary id="excluded-message-title"></summary>
+              <div id="excluded-message-items"></div>
+            </details>
+          </div>
+          <div id="preview-tools" hidden>
+            <div class="preview-filters">
+              <div>
+                <label for="preview-search">Search selected messages</label>
+                <div class="row search-field">
+                  <input
+                    id="preview-search"
+                    type="search"
+                    placeholder="Text, author, date, or filename"
+                    autocomplete="off"
+                  />
+                  <button id="clear-preview-search" type="button" class="secondary" hidden>
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div id="route-filter-field" hidden>
+                <label for="route-filter">Show destination</label>
+                <select id="route-filter">
+                  <option value="all">All destinations</option>
+                  <option value="primary">Main channel</option>
+                  <option value="transmog">Second channel</option>
+                </select>
+              </div>
+            </div>
+            <p id="routing-summary" class="hint" hidden></p>
+            <p id="preview-filter-status" class="hint" role="status" hidden></p>
+          </div>
+          <details class="preview-notes">
+            <summary>Preview notes</summary>
+            <div id="warnings"></div>
+          </details>
+          <div id="messages">
+            <div class="empty">
+              <span aria-hidden="true">↗</span>
+              <h3>No preview yet</h3>
+              <p>Choose an export or try the sample conversation.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer>
+      Local app · No analytics · Webhooks stay in memory · Backups and resumable progress stay on
+      your computer
+    </footer>
+  </body>
+</html>

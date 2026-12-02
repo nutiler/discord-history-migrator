@@ -1,0 +1,36 @@
+{
+  "name": "discord-history-migrator",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "node scripts/check.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  },
+  "description": "Preview and migrate DiscordChatExporter channel archives with resumable webhooks and file verification.",
+  "license": "MIT",
+  "files": [
+    "*.mjs",
+    "lib/",
+    "web/",
+    "examples/",
+    "docs/",
+    "Start Migrator.cmd",
+    "Start-Migrator.ps1",
+    "archiver-profile.example.json",
+    "media-exceptions.example.json",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ]
+}

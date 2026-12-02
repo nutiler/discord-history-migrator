@@ -1,0 +1,23 @@
+# Private conversations, local session details, backups and generated evidence
+/data/
+/dist/
+/backups/
+/test/.test-work/
+/node_modules/
+/archiver-profile.json
+/media-exceptions.json
+/EXIT-HANDOFF.md
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.html
+*_Files/
+.DS_Store
+Thumbs.db
+desktop.ini
